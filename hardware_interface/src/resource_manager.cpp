@@ -1010,6 +1010,11 @@ public:
     {
       state_interface_map_[interface]->unregisterIntrospection();
       state_interface_map_.erase(interface);
+
+      available_state_interfaces_.erase(
+        std::remove(
+          available_state_interfaces_.begin(), available_state_interfaces_.end(), interface),
+        available_state_interfaces_.end());
     }
   }
 
@@ -1180,6 +1185,11 @@ public:
       command_interface_map_[interface]->unregisterIntrospection();
       command_interface_map_.erase(interface);
       claimed_command_interface_map_.erase(interface);
+
+      available_command_interfaces_.erase(
+        std::remove(
+          available_command_interfaces_.begin(), available_command_interfaces_.end(), interface),
+        available_command_interfaces_.end());
     }
   }
 

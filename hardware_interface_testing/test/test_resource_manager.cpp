@@ -1385,6 +1385,62 @@ TEST_F(ResourceManagerTest, resource_availability_and_claiming_in_lifecycle)
   }
 }
 
+TEST_F(ResourceManagerTest, remove_available_controller_reference_interfaces)
+{
+  TestableResourceManager rm(node_, ros2_control_test_assets::minimal_robot_urdf);
+
+  const std::string controller_name = "test_controller";
+  const std::string interface_name = controller_name + "/input1";
+
+  std::vector<hardware_interface::CommandInterface::SharedPtr> interfaces;
+
+  interfaces.push_back(
+    std::make_shared<hardware_interface::CommandInterface>(controller_name, "input1"));
+
+  rm.import_controller_reference_interfaces(controller_name, interfaces);
+
+  ASSERT_TRUE(rm.command_interface_exists(interface_name));
+
+  rm.make_controller_reference_interfaces_available(controller_name);
+
+  ASSERT_TRUE(rm.command_interface_is_available(interface_name));
+
+  rm.remove_controller_reference_interfaces(controller_name);
+
+  EXPECT_FALSE(rm.command_interface_exists(interface_name));
+  EXPECT_FALSE(rm.command_interface_is_available(interface_name));
+
+  EXPECT_THAT(rm.available_command_interfaces(), testing::Not(testing::Contains(interface_name)));
+}
+
+TEST_F(ResourceManagerTest, remove_available_controller_state_interfaces)
+{
+  TestableResourceManager rm(node_, ros2_control_test_assets::minimal_robot_urdf);
+
+  const std::string controller_name = "test_controller";
+  const std::string interface_name = controller_name + "/state1";
+
+  std::vector<hardware_interface::StateInterface::ConstSharedPtr> interfaces;
+
+  interfaces.push_back(
+    std::make_shared<hardware_interface::StateInterface>(controller_name, "state1"));
+
+  rm.import_controller_exported_state_interfaces(controller_name, interfaces);
+
+  ASSERT_TRUE(rm.state_interface_exists(interface_name));
+
+  rm.make_controller_exported_state_interfaces_available(controller_name);
+
+  ASSERT_TRUE(rm.state_interface_is_available(interface_name));
+
+  rm.remove_controller_exported_state_interfaces(controller_name);
+
+  EXPECT_FALSE(rm.state_interface_exists(interface_name));
+  EXPECT_FALSE(rm.state_interface_is_available(interface_name));
+
+  EXPECT_THAT(rm.available_state_interfaces(), testing::Not(testing::Contains(interface_name)));
+}
+
 TEST_F(ResourceManagerTest, managing_controllers_reference_interfaces)
 {
   TestableResourceManager rm(node_, ros2_control_test_assets::minimal_robot_urdf);
